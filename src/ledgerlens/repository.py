@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from typing import Protocol
-from uuid import uuid4
 
 from .models import Document
 
 
 class Repository(Protocol):
     def save(self, doc: Document) -> None: ...
+    def exists(self, key: str) -> bool: ...
     def all(self) -> list[dict]: ...
 
 
@@ -18,7 +18,10 @@ class InMemoryRepository:
         self.items: dict[str, dict] = {}
 
     def save(self, doc: Document) -> None:
-        self.items[uuid4().hex] = doc.to_dict()
+        self.items[doc.storage_key] = doc.to_dict()
+
+    def exists(self, key: str) -> bool:
+        return key in self.items
 
     def all(self) -> list[dict]:
         return list(self.items.values())
@@ -33,9 +36,10 @@ class DynamoDBRepository:
         self._table = resource.Table(table_name)
 
     def save(self, doc: Document) -> None:
-        item = doc.to_dict()
-        item["id"] = uuid4().hex
-        self._table.put_item(Item=item)
+        self._table.put_item(Item=doc.to_dict())  # to_dict() includes the "id" key
+
+    def exists(self, key: str) -> bool:
+        return "Item" in self._table.get_item(Key={"id": key}, ProjectionExpression="id")
 
     def all(self) -> list[dict]:
         response = self._table.scan()

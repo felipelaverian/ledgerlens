@@ -1,4 +1,4 @@
-"""Orchestration: file -> extraction -> validation -> storage."""
+"""Orchestration: file -> extraction -> duplicate check -> validation -> storage."""
 
 from __future__ import annotations
 
@@ -27,6 +27,13 @@ def process(
         doc.issues.append(Issue("file", str(error)))
         repo.save(doc)
         return doc
+
+    if doc.dedup_key and repo.exists(doc.dedup_key):
+        log.info("Duplicate: %s", file_name)
+        doc.status = Status.DUPLICATE
+        doc.issues.append(Issue("number", "Document already in the ledger"))
+        validate(doc, rules)
+        return doc  # not saved, so the original record is never overwritten
 
     validate(doc, rules)
     repo.save(doc)

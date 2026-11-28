@@ -67,3 +67,8 @@ def test_invalid_ruc_needs_review_in_peru():
     doc = validate(_doc(vendor_tax_id="20555555551"), Rules(country="PE"), today=TODAY)
     assert doc.status == Status.NEEDS_REVIEW
     assert "invalid check digit" in doc.issues[0].message
+
+
+def test_dedup_key_ignores_file_name_and_case():
+    assert _doc(file_name="a.pdf", number="f001-1").dedup_key == _doc(file_name="b.xml").dedup_key
+    assert _doc(vendor_tax_id=None).dedup_key is None

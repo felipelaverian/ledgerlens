@@ -67,7 +67,7 @@ def validate(doc: Document, rules: Rules | None = None, today: date | None = Non
         issues.append(Issue(name, f"Low confidence reading ({doc.confidence[name]:.0f}%)"))
 
     doc.issues.extend(issues)
-    if doc.status != Status.REJECTED:
+    if doc.status not in (Status.REJECTED, Status.DUPLICATE):
         has_errors = any(issue.severity == Severity.ERROR for issue in doc.issues)
         doc.status = Status.NEEDS_REVIEW if has_errors else Status.APPROVED
     return doc

@@ -50,3 +50,21 @@ def test_stored_items_have_no_floats(samples):
     assert item["total"] == "1180.00"
     assert item["line_items"][0]["amount"] == "1000.00"
     assert not any(isinstance(value, float) for value in item["confidence"].values())
+
+
+def test_same_document_twice_is_a_duplicate(samples):
+    repo = InMemoryRepository()
+    content = (samples / "ubl_invoice_pe.xml").read_bytes()
+    first = process(content, "ubl_invoice_pe.xml", repo)
+    second = process(content, "copy_of_invoice.xml", repo)
+    assert first.status == Status.APPROVED
+    assert second.status == Status.DUPLICATE
+    assert len(repo.all()) == 1
+    assert repo.all()[0]["file_name"] == "ubl_invoice_pe.xml"  # the original is kept
+
+
+def test_unreadable_files_do_not_collide():
+    repo = InMemoryRepository()
+    process(b"a", "a.txt", repo)
+    process(b"b", "b.txt", repo)
+    assert len(repo.all()) == 2

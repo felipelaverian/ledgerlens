@@ -9,7 +9,8 @@
    - **PDF / image** (`textract_parser.py`): Amazon Textract `AnalyzeExpense`.
 4. `validation.py` checks required fields, totals, dates and OCR confidence, and sets the status.
    Country rules (tax rates, tax ID check digits) come from a profile in `countries.py`.
-5. The result is stored in DynamoDB (`repository.py`).
+5. The result is stored in DynamoDB (`repository.py`), keyed by vendor tax ID + document number,
+   so the same invoice uploaded twice (even as XML and as a photo) is detected as a duplicate.
 
 ## Why this shape
 
@@ -25,4 +26,5 @@
 | --- | --- |
 | `APPROVED` | Passed every check |
 | `NEEDS_REVIEW` | At least one ERROR issue; a human must check it |
+| `DUPLICATE` | Same vendor tax ID + document number already stored; the original is kept |
 | `REJECTED` | The file could not be read |

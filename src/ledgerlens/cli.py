@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
         for issue in doc.issues:
             print(f"{'':<32} - [{issue.severity}] {issue.field}: {issue.message}")
 
-    items = repo.all()
+    items = repo.all()  # duplicates are reported above but never stored twice
     approved = sum(1 for item in items if item["status"] == Status.APPROVED)
     if args.output.suffix.lower() == ".csv":
         args.output.write_text(to_csv(items), encoding="utf-8")

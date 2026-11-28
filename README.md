@@ -14,8 +14,8 @@ Typing invoices by hand is slow, expensive and error-prone. Commercial tools sol
 | --- | --- |
 | 1. Receive | A file is uploaded to S3 |
 | 2. Read | **UBL XML** (Peppol and national e-invoicing) → exact and free · **PDF/photo** → Amazon Textract `AnalyzeExpense` |
-| 3. Validate | Required fields, subtotal + tax = total, country tax rates and tax ID check digits, dates, buyer tax ID, OCR confidence |
-| 4. Decide | `APPROVED`, `NEEDS_REVIEW` (with the reason) or `REJECTED` |
+| 3. Validate | Duplicates (same vendor + number), required fields, subtotal + tax = total, country tax rates and tax ID check digits, dates, buyer tax ID, OCR confidence |
+| 4. Decide | `APPROVED`, `NEEDS_REVIEW` (with the reason), `DUPLICATE` or `REJECTED` |
 | 5. Export | Excel or CSV ledger; documents that need review are highlighted |
 
 ## Architecture
@@ -108,7 +108,7 @@ Upload a document to `s3://<Bucket output>/inbox/` and check the DynamoDB table.
 - [x] Validation rules and statuses
 - [x] Excel and CSV export
 - [x] Country-specific rules (tax ID check digits, tax rates)
-- [ ] Duplicate detection
+- [x] Duplicate detection
 - [ ] Least-privilege IAM and encrypted storage
 - [ ] Continuous integration
 - [ ] Review web app (Cognito + frontend)
