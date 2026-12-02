@@ -100,6 +100,8 @@ sam build -t infra/template.yaml
 sam deploy --guided
 ```
 
+Security defaults: the bucket is private, encrypted and HTTPS-only; the table is encrypted with point-in-time recovery; the Lambda can only read that bucket, write that table and call `textract:AnalyzeExpense`.
+
 Upload a document to `s3://<Bucket output>/inbox/` and check the DynamoDB table. Remove everything with `sam delete`.
 
 ## Roadmap
@@ -109,7 +111,7 @@ Upload a document to `s3://<Bucket output>/inbox/` and check the DynamoDB table.
 - [x] Excel and CSV export
 - [x] Country-specific rules (tax ID check digits, tax rates)
 - [x] Duplicate detection
-- [ ] Least-privilege IAM and encrypted storage
+- [x] Least-privilege IAM and encrypted storage
 - [ ] Continuous integration
 - [ ] Review web app (Cognito + frontend)
 

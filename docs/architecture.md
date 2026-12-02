@@ -18,6 +18,8 @@
   `extract.TextractReader`, `repository.DynamoDBRepository` and `handlers/`. Tests run in seconds without credentials.
 - **XML first.** Many countries already exchange signed XML invoices. Reading them is exact and free;
   OCR is only for what does not come as XML (receipts, photos, paper invoices).
+- **Secure by default.** Private, encrypted, HTTPS-only bucket; encrypted table with point-in-time recovery;
+  least-privilege IAM for the Lambda (no `*FullAccess` policies); a CloudWatch alarm on processing errors.
 - **Serverless.** No servers running while idle; cost scales with the number of documents.
 
 ## Statuses
